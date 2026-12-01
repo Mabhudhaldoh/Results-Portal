@@ -100,29 +100,29 @@ export default function ReportCardPage() {
         </button>
       </div>
 
-      {canSelectStudent && (
-        <div className="card">
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="w-full sm:w-48">
-              <label className="label">Select Term</label>
-              <select className="input-field" value={selectedTerm} onChange={e => { setSelectedTerm(e.target.value); setReport(null); }}>
-                <option value="">-- Choose term --</option>
-                <option value="Term 1">Term 1</option>
-                <option value="Term 2">Term 2</option>
-                <option value="Term 3">Term 3</option>
-              </select>
-            </div>
+      <div className="card">
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="w-full sm:w-48">
+            <label className="label">Select Term</label>
+            <select className="input-field" value={selectedTerm} onChange={e => { setSelectedTerm(e.target.value); setReport(null); }}>
+              <option value="">-- Choose term --</option>
+              <option value="Term 1">Term 1</option>
+              <option value="Term 2">Term 2</option>
+              <option value="Term 3">Term 3</option>
+            </select>
+          </div>
+          {canSelectStudent && (
             <div className="flex-1 min-w-[250px]">
               <label className="label">Select Student</label>
-              <select className="input-field" value={selectedStudent} onChange={e => setSelectedStudent(e.target.value)}>
+              <select className="input-field" value={selectedStudent} onChange={e => { setSelectedStudent(e.target.value); setReport(null); }}>
                 <option value="">-- Choose a student --</option>
                 {students.map((s: any) => <option key={s._id} value={s._id}>{s.firstName} {s.lastName} ({s.admissionNumber})</option>)}
               </select>
             </div>
-            <p className="text-xs text-gray-500 pb-3">Generate a final report card PDF for any student. Each student prints on one page.</p>
-          </div>
+          )}
+          <p className="text-xs text-gray-500 pb-3">Choose the exact term before generating the report card.</p>
         </div>
-      )}
+      </div>
 
       <style>{`
         @media print {
