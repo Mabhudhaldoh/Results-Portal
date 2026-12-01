@@ -12,6 +12,9 @@ async function getEffectiveYearTerm(academicYear, term) {
 exports.getStudentReport = async (req, res) => {
   try {
     const { studentId, academicYear, term } = req.query;
+    if (term && !['Term 1', 'Term 2', 'Term 3'].includes(term)) {
+      return res.status(400).json({ success: false, message: 'Invalid term. Choose Term 1, Term 2 or Term 3.' });
+    }
     const studentIdParam = req.user.role === 'student' ? req.user._id : (studentId || req.user._id);
     const student = await db.collection('users').findById(studentIdParam);
     if (!student) return res.status(404).json({ success: false, message: 'Student not found' });
