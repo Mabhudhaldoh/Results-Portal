@@ -16,6 +16,7 @@ export default function ReportCardPage() {
   const [hiddenMessage, setHiddenMessage] = useState('');
   const [students, setStudents] = useState<any[]>([]);
   const [selectedStudent, setSelectedStudent] = useState('');
+  const [selectedTerm, setSelectedTerm] = useState('');
   const cardRef = useRef<HTMLDivElement>(null);
 
   const canSelectStudent = user?.role === 'admin' || user?.role === 'headmaster';
@@ -27,9 +28,12 @@ export default function ReportCardPage() {
 
   const generateReport = async () => {
     if (canSelectStudent && !selectedStudent) return toast.error('Select a student first');
+    if (!selectedTerm) return toast.error('Select the term for this report card');
     setLoading(true);
     try {
-      const studentIdParam = canSelectStudent ? `?studentId=${selectedStudent}` : '';
+      const params = new URLSearchParams({ term: selectedTerm });
+      if (canSelectStudent) params.set('studentId', selectedStudent);
+      const studentIdParam = `?${params.toString()}`;
       let status = null;
       try {
         const feesRes = await api.get('/fees/status');
@@ -91,7 +95,7 @@ export default function ReportCardPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3 page-header">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Report Card</h1>
-        <button onClick={generateReport} className="btn-primary" disabled={loading || (canSelectStudent && !selectedStudent)}>
+        <button onClick={generateReport} className="btn-primary" disabled={loading || !selectedTerm || (canSelectStudent && !selectedStudent)}>
           <Award size={18} /> {loading ? 'Loading...' : 'Generate Report'}
         </button>
       </div>
@@ -99,6 +103,15 @@ export default function ReportCardPage() {
       {canSelectStudent && (
         <div className="card">
           <div className="flex flex-wrap items-end gap-3">
+            <div className="w-full sm:w-48">
+              <label className="label">Select Term</label>
+              <select className="input-field" value={selectedTerm} onChange={e => { setSelectedTerm(e.target.value); setReport(null); }}>
+                <option value="">-- Choose term --</option>
+                <option value="Term 1">Term 1</option>
+                <option value="Term 2">Term 2</option>
+                <option value="Term 3">Term 3</option>
+              </select>
+            </div>
             <div className="flex-1 min-w-[250px]">
               <label className="label">Select Student</label>
               <select className="input-field" value={selectedStudent} onChange={e => setSelectedStudent(e.target.value)}>
